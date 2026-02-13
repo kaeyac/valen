@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Card</title>
+    <style>
+        body {
+            background-color: #fff0f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        #headline {
+            margin-top: 50px;
+            font-size: 2rem;
+            color: #ff4d6d;
+            font-weight: bold;
+            text-align: center;
+        }
+        #message-container {
+            margin-top: 20px;
+            font-style: italic;
+            color: #c9184a;
+            font-size: 1.2rem;
+            min-height: 1.5rem;
+            text-align: center;
+            transition: opacity 0.5s;
+        }
+        .gallery {
+            position: relative;
+            margin-top: 60px;
+            width: 300px;
+            height: 400px;
+            cursor: pointer;
+        }
+        .gallery img {
+            position: absolute;
+            width: 280px;
+            height: 350px;
+            object-fit: cover;
+            border: 12px solid white;
+            border-bottom: 40px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.5s ease-in-out;
+        }
+        /* Initial stack look */
+        .img1 { transform: rotate(-5deg); z-index: 3; }
+        .img2 { transform: rotate(3deg); z-index: 2; }
+        .img3 { transform: rotate(-2deg); z-index: 1; }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: #ffb3c1;
+            animation: floatUp 5s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-110vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="headline">Happy Valentine's Day! ❤️</div>
+
+    <div id="message-container">
+        Click the photos to start our song...
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="pictures/Balisong.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="gallery" id="photoStack">
+        <img src="pictures/1.jpg" class="img1">
+        <img src="pictures/2.jpg" class="img2">
+        <img src="pictures/3.jpg" class="img3">
+        <img src="pictures/4.jpg" class="img4">
+        <img src="pictures/5.jpg" class="img5">
+        <img src="pictures/6.jpg" class="img6">
+    </div>
+
+    <script>
+        const stack = document.getElementById('photoStack');
+        const music = document.getElementById('bgMusic');
+        const messageDisplay = document.getElementById('message-container');
+        let musicStarted = false;
+
+        // Beautiful messages that cycle on each click
+        const messages = [
+            "Every moment with you is a favorite memory.",
+            "You make my heart skip a beat, just like this song.",
+            "To the one who completes my world Happy Valentine's!",
+            "Coding my life is easy, but loving you is the best part."
+        ];
+        let msgIndex = 0;
+
+        stack.addEventListener('click', function() {
+            if (!musicStarted) {
+                // Starts at 48 seconds for the "Balisong" chorus
+                music.currentTime = 48;
+                music.play();
+                musicStarted = true;
+            }
+
+            // Reveal and cycle messages
+            messageDisplay.style.opacity = 0;
+            setTimeout(() => {
+                messageDisplay.innerText = messages[msgIndex];
+                messageDisplay.style.opacity = 1;
+                msgIndex = (msgIndex + 1) % messages.length;
+            }, 250);
+
+            const photos = Array.from(this.querySelectorAll('img'));
+            const topPhoto = photos[0];
+
+            // Slide and fade out animation
+            topPhoto.style.transform = "translateX(500px) rotate(25deg)";
+            topPhoto.style.opacity = "0";
+
+            setTimeout(() => {
+                stack.appendChild(topPhoto);
+                topPhoto.style.transform = "";
+                topPhoto.style.opacity = "1";
+
+                // Reset Z-Index for the new order
+                const currentPhotos = this.querySelectorAll('img');
+                currentPhotos.forEach((img, i) => {
+                    img.style.zIndex = currentPhotos.length - i;
+                });
+            }, 500);
+        });
+
+        // Heart animation logic
+        function createHeart() {
+            const h = document.createElement('div');
+            h.classList.add('floating-heart');
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }
+        setInterval(createHeart, 300);
+    </script>
+</body>
+</html>
